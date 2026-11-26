@@ -582,6 +582,8 @@
 
     function mostrar() {
       if (info === null) return aviso('Link não encontrado', 'Este link não corresponde a nenhum encontro. Confira com quem compartilhou.');
+      if (info && info.estado === 'agendado' && !local.enviado) return aviso(info.nome, 'As respostas abrem no dia do encontro' +
+        (info.data ? ', ' + new Date(info.data + 'T12:00:00').toLocaleDateString('pt-BR', { day: '2-digit', month: 'long' }) : '') + '. Volte por este mesmo link.');
       if (info && !info.aberto && !local.enviado) return aviso(info.nome, 'As respostas para este encontro foram encerradas.');
       if (local.enviado && !local.editando) return resumo();
       formulario();

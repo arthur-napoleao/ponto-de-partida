@@ -56,6 +56,7 @@
   .estado { display: inline-block; font-size: .74rem; font-weight: 800; border-radius: 999px; padding: 2px 10px; margin-left: 6px; }
   .estado.aberto { background: #E7F2E4; color: #24552A; }
   .estado.fechado { background: var(--creme); color: var(--suave); }
+  .estado.agendado { background: #E6EEF7; color: #24456B; }
   .enc-num { display: flex; gap: 18px; flex-wrap: wrap; margin-top: 8px; font-size: .9rem; }
   .enc-num b { font-size: 1.15rem; font-variant-numeric: tabular-nums; }
   .notas { display: grid; grid-template-columns: repeat(11, 1fr); gap: 3px; align-items: end; height: 54px; margin-top: 10px; max-width: 420px; }
@@ -152,7 +153,7 @@
   function blocoEncontros(d) {
     var turma = d.total || 0;
     var h = '<div class="cartao pilha" style="gap:14px"><div class="cabeca"><h2>Encontros</h2>' +
-      '<p class="pequeno suave">O link de cada encontro fica aberto até a data do encontro seguinte.</p></div>' +
+      '<p class="pequeno suave">Pode criar com antecedência: o link abre no dia do encontro e fecha 6 dias depois.</p></div>' +
       '<form id="novo" class="novo">' +
       '<div class="campo"><label for="enc-nome">Nome do encontro</label><input id="enc-nome" type="text" maxlength="120" placeholder="Ex.: Consultoria"></div>' +
       '<div class="campo"><label for="enc-tema">Tema</label><input id="enc-tema" type="text" maxlength="120" placeholder="Ex.: Carreira em consultoria"></div>' +
@@ -164,9 +165,10 @@
     d.encontros.forEach(function (e) {
       var max = 1; for (var k in e.notas) if (e.notas[k] > max) max = e.notas[k];
       var link = linkEncontro(e.slug);
+      var est = e.aberto ? 'aberto' : (!e.fechado_manual && e.data > hojeISO() ? 'agendado' : 'fechado');
       h += '<div class="encontro" data-id="' + e.id + '">' +
         '<div class="enc-topo"><div><span class="enc-nome">' + esc(e.nome) + '</span>' +
-        '<span class="estado ' + (e.aberto ? 'aberto' : 'fechado') + '">' + (e.aberto ? 'aberto' : 'fechado') + '</span></div>' +
+        '<span class="estado ' + est + '">' + est + '</span></div>' +
         '<span class="pequeno suave">' + dataBR(e.data) + '</span></div>' +
         (e.tema || e.mentor
           ? '<p class="enc-quem">' + [e.tema ? 'Tema: <b>' + esc(e.tema) + '</b>' : '', e.mentor ? 'Mentor: <b>' + esc(e.mentor) + '</b>' : ''].filter(Boolean).join(' · ') + '</p>'
@@ -189,7 +191,7 @@
         '<button class="forte" data-acao="copiar" data-link="' + esc(link) + '">Copiar link</button>' +
         (e.respostas ? '<button data-acao="ver">' + (abertos[e.id] ? 'Esconder respostas' : 'Ver respostas') + '</button><button data-acao="csv">CSV</button>' : '') +
         '<button data-acao="editar">Tema e mentor</button>' +
-        '<button data-acao="' + (e.fechado_manual ? 'reabrir' : 'fechar') + '">' + (e.fechado_manual ? 'Reabrir' : 'Fechar agora') + '</button>' +
+        (e.aberto ? '<button data-acao="fechar">Fechar agora</button>' : '<button data-acao="reabrir">' + (est === 'agendado' ? 'Abrir agora' : 'Reabrir') + '</button>') +
         (e.respostas ? '' : '<button data-acao="apagar">Apagar</button>') + '</div>';
       if (abertos[e.id] && e.respostas) {
         h += '<div class="respostas"><table><tr><th>Nome</th>' + NOTAS.map(function (n) { return '<th title="' + n[1] + '">' + n[2] + '</th>'; }).join('') + '<th>O que levo</th><th>Critério</th><th>Até a próxima</th><th>O que faria melhor</th></tr>' +
